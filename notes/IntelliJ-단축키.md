@@ -4,5 +4,6 @@
 
 | 기능 | Windows | Mac |
 |---|---|---|
+| **Settings** 열기 (Gradle JVM·에디터·플러그인 등) | `Ctrl + Alt + S` | `⌘ + ,` |
 | **Project Structure** 열기 (SDK·모듈·라이브러리 확인) | `Ctrl + Alt + Shift + S` | `⌘ + ;` |
 | **Project 창**으로 커서 이동 (파일 트리) | `Alt + 1` | `⌘ + 1` |

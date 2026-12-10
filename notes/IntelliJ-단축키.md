@@ -8,3 +8,4 @@
 | **Project Structure** 열기 (SDK·모듈·라이브러리 확인) | `Ctrl + Alt + Shift + S` | `⌘ + ;` |
 | **Project 창**으로 커서 이동 (파일 트리) | `Alt + 1` | `⌘ + 1` |
 | **Generate / New**: 에디터에서는 생성자·getter·setter 등 코드 생성, Project 창에서는 새 파일·클래스·패키지 생성 | `Alt + Insert` | `⌘ + N` |
+| **Show Context Actions (빠른 수정)**: 지금 커서 위치에서 할 수 있는 것 보여 주기. 없는 클래스 이름에서 누르면 → `Create class` 바로 생성, import 추가, 에러 수정 등 | `Alt + Enter` | `⌥ + Enter` |

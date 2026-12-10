@@ -19,11 +19,4 @@ public abstract class PaymentService {
 
     // 환율을 "어떻게" 가져올지는 서브클래스가 정한다
     protected abstract BigDecimal getExRate(String currency) throws IOException;
-
-    public static void main(String[] args) throws IOException {
-        PaymentService paymentService = new WebApiExRatePaymentService();
-        // PaymentService paymentService = new SimpleExRatePaymentService();
-
-        System.out.println(paymentService.prepare(100L, "USD", BigDecimal.valueOf(50.7)));
-    }
 }

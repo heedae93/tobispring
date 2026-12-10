@@ -1,7 +1,7 @@
 # 02. PaymentService 시작: static과 this, 그리고 gradlew
 
 > 📅 2026-12-10
-> 🎯 한 줄 요약: `Payment`와 `PaymentService`를 만들었다. `main`에서 `prepare()`를 바로 부를 수 없는 이유를 파고들다가 **static에는 `this`가 없다**는 걸 이해했다. 덤으로 **gradlew의 정체**와 **돈을 `BigDecimal`로 다루는 이유**도 정리했다.
+> 🎯 한 줄 요약: `Payment`와 `PaymentService`를 만들었다. `main`에서 `prepare()`를 바로 부를 수 없는 이유를 파고들다가 **static에는 `this`가 없다**는 걸 이해했다. 덤으로 **gradlew의 정체**와 **돈을 `BigDecimal`로, 유효 시간을 `LocalDateTime`으로 다루는 이유**도 정리했다.
 
 ⬅️ 이전 노트: [01. 프로젝트 시작과 JDK 설정](01-프로젝트-시작과-JDK-설정.md)
 
@@ -32,6 +32,7 @@ public class Payment {
 
 - 결제 한 건의 정보를 담는다: 주문 번호, 통화, 외화 금액, 환율, 원화 환산 금액, 유효 시간.
 - 금액과 환율이 전부 `BigDecimal`이다. 왜 그런지는 → **6장**.
+- 유효 시간은 `LocalDateTime`이다. 왜 그런지는 → **7장**.
 
 ### 2-2. `PaymentService.java`
 
@@ -339,7 +340,78 @@ amount.multiply(exRate);                     // 69572.1300 ✅
 
 ---
 
-## 7. 스스로 묻고 답하기
+## 7. 유효 시간은 왜 `LocalDateTime`일까?
+
+```java
+private LocalDateTime validUntil;   // 이 결제 준비 정보가 언제까지 유효한가
+```
+
+### 7-1. 왜 "유효 시간"이 필요할까
+
+환율은 **계속 바뀐다.** 지금 1384.52원으로 계산한 `convertedAmount`도 30분 뒤에는 맞지 않을 수 있다. 그래서 "이 환율로 계산한 금액은 **언제까지만 믿을 수 있다**"를 함께 담아 둔다.
+
+```java
+validUntil = LocalDateTime.now().plusMinutes(30);   // 지금부터 30분 동안 유효
+
+if (LocalDateTime.now().isAfter(payment.getValidUntil())) {
+    // 유효 시간 지남 → 환율을 다시 받아서 재계산
+}
+```
+
+👉 **날짜 + 시각**(몇 시 몇 분까지)이 필요해서 `LocalDateTime`을 썼다.
+
+### 7-2. 다른 선택지와 비교
+
+**`LocalDate`: 날짜만 있다**
+```java
+LocalDate.now();   // 2026-12-10
+```
+- 시각이 없어서 "오늘까지"만 표현된다. "30분 뒤까지"는 표현할 수 없다. ❌
+
+**`Date`, `Calendar`: 옛날(Java 8 이전) 방식이다**
+```java
+Date date = new Date();
+date.setTime(...);                          // 값이 바뀜 (가변)
+Calendar.getInstance().set(2026, 11, 10);   // 12월인데 11?! (월이 0부터 시작)
+```
+- **가변(mutable)이다.** 누군가 `setTime()`으로 바꾸면 이 객체를 공유하던 모든 곳이 영향을 받는다.
+- **월이 0부터 시작**하는 등 헷갈리는 API라 버그가 잦았다.
+- 날짜 계산(30분 더하기)이 불편하다.
+
+**`String`이나 `long`(밀리초): 그냥 값이다**
+```java
+String validUntil = "2026-12-10 15:30";
+long validUntil = 1796890200000L;
+```
+- 비교나 더하기를 직접 파싱하고 계산해야 한다. 타입이 "시간"이라는 의미도 드러내지 못한다. ❌
+
+**✅ `LocalDateTime` (Java 8의 `java.time`)**
+- **날짜와 시각**을 함께 가진다. (`2026-12-10T15:30`)
+- **불변(immutable)이다.** `plusMinutes(30)`은 원본을 바꾸지 않고 **새 객체를 돌려준다.** `BigDecimal`과 같은 성질이라 공유해도 안전하다.
+- `plusMinutes()`, `isAfter()`, `isBefore()`처럼 메서드가 직관적이다.
+- 월이 1부터 시작한다. 상식대로다.
+
+### 7-3. 한계: "Local" = 시간대(타임존) 정보가 없다
+
+`LocalDateTime`은 **"2026-12-10 15:30"이라는 벽시계 시각만** 담는다. **어느 나라 기준인지는 모른다.**
+
+```
+서울 서버:  validUntil = 2026-12-10T15:30
+뉴욕 서버:  이 값을 받아서 자기 시계(뉴욕 시간)와 비교 → 14시간 어긋남 😱
+```
+
+- 서버 하나가 **한 시간대 기준으로만** 돌면 문제없다. 지금 학습 예제가 그렇다.
+- 여러 나라 서버나 사용자 사이에서 **정확히 같은 순간**을 다뤄야 하면 다른 타입을 쓴다.
+
+| 타입 | 담는 것 | 언제 |
+|---|---|---|
+| `LocalDateTime` | 날짜 + 시각 (시간대 ❌) | 한 지역 안에서 쓸 때 |
+| `ZonedDateTime` | 날짜 + 시각 + **시간대(Asia/Seoul)** | 지역 시간이 중요할 때 |
+| `Instant` | **UTC 기준의 절대 시점** | 서버 간 저장·비교, 로그 |
+
+---
+
+## 8. 스스로 묻고 답하기
 
 **Q1. 같은 클래스 안인데 `main`에서 `prepare()`를 왜 바로 못 부르지?**
 → 생략된 `prepare()`는 사실 `this.prepare()`다. 그런데 static인 `main`에는 `this`가 없다. 같은 클래스라서 되는 건 이름 생략뿐이고, 객체가 필요한 건 그대로다.
@@ -377,9 +449,18 @@ amount.multiply(exRate);                     // 69572.1300 ✅
 **Q12. `orderId`는 왜 `Long`이지?**
 → 소수가 필요 없는 식별자인데, 주문이 쌓이면 `Integer` 범위(약 21억)를 넘을 수 있어서다.
 
+**Q13. `validUntil`은 왜 필요하지?**
+→ 환율은 계속 바뀐다. 그래서 그 환율로 계산한 금액을 언제까지 믿을 수 있는지 함께 담아 둔다.
+
+**Q14. 왜 `LocalDate`나 `Date`가 아니라 `LocalDateTime`이지?**
+→ `LocalDate`는 시각이 없어서 "30분 뒤"를 표현할 수 없다. `Date`는 가변이고 API가 헷갈린다. `LocalDateTime`은 날짜 + 시각을 담고, 불변이고, 계산 메서드가 직관적이다.
+
+**Q15. `LocalDateTime`의 한계는?**
+→ 시간대 정보가 없다. 여러 시간대를 오가면 같은 값이 다른 순간으로 해석될 수 있다. 그럴 땐 `ZonedDateTime`이나 `Instant`를 쓴다.
+
 ---
 
-## 8. 핵심 정리
+## 9. 핵심 정리
 
 > 💡 **static에는 `this`가 없다.**
 > - 같은 클래스 안에서 이름을 생략해도 인스턴스 메서드에는 결국 `this.`가 붙는다.
@@ -392,5 +473,9 @@ amount.multiply(exRate);                     // 69572.1300 ✅
 > 💡 **돈은 `BigDecimal`이다.**
 > - `Integer`는 소수를 못 담고, `double`은 2진수라 오차가 생긴다.
 > - `BigDecimal`은 불편하고 느리지만 10진수를 정확하게 다루고 반올림을 내가 정한다.
+>
+> 💡 **유효 시간은 `LocalDateTime`이다.**
+> - 날짜 + 시각이 필요하다. 불변이라 안전하고, 옛 `Date`보다 API가 직관적이다.
+> - 단, 시간대 정보가 없다. → 필요하면 `ZonedDateTime`이나 `Instant`를 쓴다.
 
 ➡️ 다음 노트: (다음 소스 추가 후)

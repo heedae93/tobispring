@@ -16,6 +16,17 @@ import java.util.stream.Collectors;
 public class PaymentService {
     public Payment prepare(Long orderId, String currency, BigDecimal foreignCurrencyAmount) throws IOException {
         // 환율 가져오기
+        BigDecimal exRate = getExRate(currency);
+
+        // 금액 계산
+        BigDecimal convertedAmount = foreignCurrencyAmount.multiply(exRate);
+        // 유효 시간 계산
+        LocalDateTime validUntil = LocalDateTime.now().plusMinutes(30);
+
+        return new Payment(orderId, currency, foreignCurrencyAmount, exRate, convertedAmount, validUntil);
+    }
+
+    private BigDecimal getExRate(String currency) throws IOException {
         // [1번: 강의 원본 API] open.er-api.com — 현재 네트워크에서 연결이 막혀 있어 주석 처리
         // URL url = URI.create("https://open.er-api.com/v6/latest/" + currency).toURL();
         // 응답 예: {"result":"success","base_code":"USD","rates":{"KRW":1471.12,...}}
@@ -43,13 +54,7 @@ public class PaymentService {
         if (exRate == null) {
             throw new IllegalStateException("응답에 KRW 환율이 없습니다: " + response);
         }
-
-        // 금액 계산
-        BigDecimal convertedAmount = foreignCurrencyAmount.multiply(exRate);
-        // 유효 시간 계산
-        LocalDateTime validUntil = LocalDateTime.now().plusMinutes(30);
-
-        return new Payment(orderId, currency, foreignCurrencyAmount, exRate, convertedAmount, validUntil);
+        return exRate;
     }
 
     public static void main(String[] args) throws IOException {

@@ -44,7 +44,12 @@ public class PaymentService {
             throw new IllegalStateException("응답에 KRW 환율이 없습니다: " + response);
         }
 
-        return new Payment(orderId, currency, foreignCurrencyAmount, exRate, BigDecimal.ZERO, LocalDateTime.now());
+        // 금액 계산
+        BigDecimal convertedAmount = foreignCurrencyAmount.multiply(exRate);
+        // 유효 시간 계산
+        LocalDateTime validUntil = LocalDateTime.now().plusMinutes(30);
+
+        return new Payment(orderId, currency, foreignCurrencyAmount, exRate, convertedAmount, validUntil);
     }
 
     public static void main(String[] args) throws IOException {

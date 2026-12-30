@@ -4,10 +4,16 @@ import java.io.IOException;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
-public abstract class PaymentService {
+public class PaymentService {
+    private final WebApiExRateProvider exRateProvider;
+
+    public PaymentService() {
+        this.exRateProvider = new WebApiExRateProvider();
+    }
+
     public Payment prepare(Long orderId, String currency, BigDecimal foreignCurrencyAmount) throws IOException {
-        // 환율 가져오기
-        BigDecimal exRate = getExRate(currency);
+        // 환율 가져오기 (환율 전담 클래스에게 맡긴다)
+        BigDecimal exRate = exRateProvider.getWebExRate(currency);
 
         // 금액 계산
         BigDecimal convertedAmount = foreignCurrencyAmount.multiply(exRate);
@@ -16,7 +22,4 @@ public abstract class PaymentService {
 
         return new Payment(orderId, currency, foreignCurrencyAmount, exRate, convertedAmount, validUntil);
     }
-
-    // 환율을 "어떻게" 가져올지는 서브클래스가 정한다
-    protected abstract BigDecimal getExRate(String currency) throws IOException;
 }

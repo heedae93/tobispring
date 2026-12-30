@@ -2,8 +2,9 @@ package tobispring.hellospring;
 
 import java.math.BigDecimal;
 
-// 정해진 환율을 돌려주는 클래스 (네트워크 없이 동작)
-public class SimpleExRateProvider {
+// 정해진 환율을 돌려주는 ExRateProvider 구현 (네트워크 없이 동작)
+public class SimpleExRateProvider implements ExRateProvider {
+    @Override
     public BigDecimal getExRate(String currency) {
         if (currency.equals("USD")) return BigDecimal.valueOf(1000);
 

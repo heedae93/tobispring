@@ -12,9 +12,10 @@ import java.net.URL;
 import java.nio.charset.StandardCharsets;
 import java.util.stream.Collectors;
 
-// 외부 Web API에서 환율을 가져오는 클래스 (PaymentService와 상속 관계가 없는 독립된 클래스)
-public class WebApiExRateProvider {
-    public BigDecimal getWebExRate(String currency) throws IOException {
+// 외부 Web API에서 환율을 가져오는 ExRateProvider 구현
+public class WebApiExRateProvider implements ExRateProvider {
+    @Override
+    public BigDecimal getExRate(String currency) throws IOException {
         // [1번: 강의 원본 API] open.er-api.com — 현재 네트워크에서 연결이 막혀 있어 주석 처리
         // URL url = URI.create("https://open.er-api.com/v6/latest/" + currency).toURL();
         // 응답 예: {"result":"success","base_code":"USD","rates":{"KRW":1471.12,...}}

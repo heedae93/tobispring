@@ -7,8 +7,9 @@ import java.time.LocalDateTime;
 public class PaymentService {
     private final ExRateProvider exRateProvider;   // 타입은 인터페이스
 
-    public PaymentService() {
-        this.exRateProvider = new WebApiExRateProvider();   // 하지만 만드는 건 여전히 구체 클래스
+    // 어떤 ExRateProvider를 쓸지는 밖(클라이언트)에서 정해서 넣어 준다
+    public PaymentService(ExRateProvider exRateProvider) {
+        this.exRateProvider = exRateProvider;
     }
 
     public Payment prepare(Long orderId, String currency, BigDecimal foreignCurrencyAmount) throws IOException {
@@ -23,3 +24,5 @@ public class PaymentService {
         return new Payment(orderId, currency, foreignCurrencyAmount, exRate, convertedAmount, validUntil);
     }
 }
+
+

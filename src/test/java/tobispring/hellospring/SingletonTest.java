@@ -17,7 +17,7 @@ class SingletonTest {
         PaymentService paymentService2 = beanFactory.getBean(PaymentService.class);
 
         assertThat(paymentService1).isSameAs(paymentService2);
-        assertThat(beanFactory.getBean(ExRateProvider.class)).isSameAs(beanFactory.getBean(ExRateProvider.class));
+        assertThat(beanFactory.getBean("exRateProvider", ExRateProvider.class)).isSameAs(beanFactory.getBean("exRateProvider", ExRateProvider.class));
     }
 
     @Test

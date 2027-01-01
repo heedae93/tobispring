@@ -1,5 +1,6 @@
 package tobispring.hellospring;
 
+import org.springframework.stereotype.Component;
 import tools.jackson.databind.ObjectMapper;
 
 import java.io.BufferedReader;
@@ -13,6 +14,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.stream.Collectors;
 
 // 외부 Web API에서 환율을 가져오는 ExRateProvider 구현
+@Component   // 컴포넌트 스캔 대상: ExRateProvider 타입의 빈이 된다
 public class WebApiExRateProvider implements ExRateProvider {
     @Override
     public BigDecimal getExRate(String currency) throws IOException {

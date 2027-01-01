@@ -1,19 +1,12 @@
 package tobispring.hellospring;
 
-import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.ComponentScan;
 import org.springframework.context.annotation.Configuration;
 
-// 스프링 컨테이너가 읽는 "구성 정보": 어떤 오브젝트(빈)를 만들고 어떻게 연결할지 적혀 있다
+// 스프링 컨테이너가 읽는 "구성 정보"
+// @Bean 메서드 대신 @ComponentScan: 이 클래스의 패키지(tobispring.hellospring)와 하위 패키지에서
+// @Component가 붙은 클래스를 찾아 빈으로 등록한다
 @Configuration
+@ComponentScan
 public class ObjectFactory {
-    @Bean
-    public PaymentService paymentService() {
-        return new PaymentService(exRateProvider());
-    }
-
-    @Bean
-    public ExRateProvider exRateProvider() {
-        return new WebApiExRateProvider();
-        // return new SimpleExRateProvider();
-    }
 }

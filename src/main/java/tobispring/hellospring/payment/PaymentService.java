@@ -1,4 +1,4 @@
-package tobispring.hellospring;
+package tobispring.hellospring.payment;
 
 import java.io.IOException;
 import java.math.BigDecimal;

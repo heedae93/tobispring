@@ -1,4 +1,4 @@
-package tobispring.hellospring;
+package tobispring.hellospring.exrate;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 

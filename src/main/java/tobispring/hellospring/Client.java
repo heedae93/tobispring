@@ -1,5 +1,8 @@
 package tobispring.hellospring;
 
+import tobispring.hellospring.payment.Payment;
+import tobispring.hellospring.payment.PaymentService;
+
 import org.springframework.beans.factory.BeanFactory;
 import org.springframework.context.annotation.AnnotationConfigApplicationContext;
 

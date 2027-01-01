@@ -1,5 +1,10 @@
 package tobispring.hellospring;
 
+import tobispring.hellospring.exrate.CachedExRateProvider;
+import tobispring.hellospring.exrate.WebApiExRateProvider;
+import tobispring.hellospring.payment.ExRateProvider;
+import tobispring.hellospring.payment.PaymentService;
+
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 

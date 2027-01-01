@@ -1,4 +1,6 @@
-package tobispring.hellospring;
+package tobispring.hellospring.exrate;
+
+import tobispring.hellospring.payment.ExRateProvider;
 
 import tools.jackson.databind.ObjectMapper;
 

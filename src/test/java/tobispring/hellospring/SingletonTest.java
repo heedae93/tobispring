@@ -1,5 +1,9 @@
 package tobispring.hellospring;
 
+import tobispring.hellospring.exrate.WebApiExRateProvider;
+import tobispring.hellospring.payment.ExRateProvider;
+import tobispring.hellospring.payment.PaymentService;
+
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.BeanFactory;
 import org.springframework.context.annotation.AnnotationConfigApplicationContext;

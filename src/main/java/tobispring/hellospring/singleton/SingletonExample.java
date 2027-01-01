@@ -2,10 +2,10 @@ package tobispring.hellospring.singleton;
 
 import org.springframework.beans.factory.BeanFactory;
 import org.springframework.context.annotation.AnnotationConfigApplicationContext;
-import tobispring.hellospring.ExRateProvider;
+import tobispring.hellospring.payment.ExRateProvider;
 import tobispring.hellospring.ObjectFactory;
-import tobispring.hellospring.PaymentService;
-import tobispring.hellospring.WebApiExRateProvider;
+import tobispring.hellospring.payment.PaymentService;
+import tobispring.hellospring.exrate.WebApiExRateProvider;
 
 // 싱글톤 패턴 vs 싱글톤 레지스트리(스프링 컨테이너) 비교
 // (참고용으로 한 파일에 모았다. 실제 코드에서는 클래스마다 파일을 나눈다)
